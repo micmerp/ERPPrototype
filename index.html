@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-K9aEhmjVKYPsTjJy3nRmyEI7UmhgCuHsST5LVqNVbtU=' 'sha256-vwwhIAZ4tjqXVW2u+VwBuex77WPgbDmXuJgWPrNdMJY=' 'sha256-76NxsSWDrB8JB1qbfYRfVgAAzDGgXQ7xO9ES8Iu0i5k='; style-src 'sha256-nkz+GWWlR0j9JWe5c03qAbDmT8ScnRxXbTErfRhnRoo=' 'sha256-wyCleEDFHTtqDo8ZjiD/2s7zbkHVQQZQv7qd6MqbnSw='; img-src data:; font-src data:; form-action 'self'; base-uri 'none'; require-trusted-types-for 'script'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-K9aEhmjVKYPsTjJy3nRmyEI7UmhgCuHsST5LVqNVbtU=' 'sha256-vwwhIAZ4tjqXVW2u+VwBuex77WPgbDmXuJgWPrNdMJY=' 'sha256-EM3aVvwDmhXKg1uUi232Mt+Evz+gWAc3CobSZqEXlYo='; style-src 'sha256-nkz+GWWlR0j9JWe5c03qAbDmT8ScnRxXbTErfRhnRoo=' 'sha256-wyCleEDFHTtqDo8ZjiD/2s7zbkHVQQZQv7qd6MqbnSw='; img-src data:; font-src data:; form-action 'self'; base-uri 'none'; require-trusted-types-for 'script'">
 <title>EdusprintERP Prototype</title>
 <style>
 /* EduSprint common style. One file for every module. Change the colors only in part 1. */
@@ -7730,8 +7730,8 @@ const store = (key, first) => { try { const v = JSON.parse(localStorage.getItem(
 const storeIt = (key, v) => { try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) { /* not kept */ } };
 const SIDES = { left: 'Left', top: 'Top', both: 'Both' }, SIDE_SAY = { left: 'Menu on the left', top: 'Menu on top', both: 'Menus on top and left' };
 const sideNow = () => document.body.dataset.menu, isTop = () => sideNow() === 'top', isBoth = () => sideNow() === 'both';
-{ const side = store('erp-side', 'left'); document.body.dataset.menu = SIDES[side] ? side : 'left'; }
-function setSide(side) { if (side === sideNow()) return; document.body.dataset.menu = side; storeIt('erp-side', side); $$('[data-side-pick]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sidePick === side))); firstMenu(); badges(); paintBar(); scrollTo(0, 0); toast('ok', SIDE_SAY[side], side === 'left' ? 'You can change it at the end of the left menu.' : 'You can change it with the settings icon at the right end of the top menu.'); }
+{ const side = store('erp-menu', 'top'); document.body.dataset.menu = SIDES[side] ? side : 'top'; }
+function setSide(side) { if (side === sideNow()) return; document.body.dataset.menu = side; storeIt('erp-menu', side); $$('[data-side-pick]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.sidePick === side))); firstMenu(); badges(); paintBar(); scrollTo(0, 0); toast('ok', SIDE_SAY[side], side === 'left' ? 'You can change it at the end of the left menu.' : 'You can change it with the settings icon at the right end of the top menu.'); }
 // Menu: Left, Top or Both
 function sidePick() { return h('div', { class: 'app-samples app-sides', role: 'group', 'aria-label': 'Place of the menu' }, h('span', {}, 'Menu'), ...Object.entries(SIDES).map(([id, t]) => on(h('button', { type: 'button', 'data-side-pick': id, 'aria-label': SIDE_SAY[id], 'aria-pressed': String(sideNow() === id) }, t), 'click', () => { dropShut(); setSide(id); }))); }
 
