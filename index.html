@@ -36,12 +36,16 @@ iframe { display: block; width: 100%; height: 100%; border: 0; }
 .dot.english { background: linear-gradient(90deg, #9DB5E8 50%, #F3F6FD 0); }
 .sh { display: none; }
 [hidden] { display: none !important; }
-@media (max-width: 1000px) { header > b { display: none; } }
+@media (max-width: 1100px) { header > b { display: none; } }
+@media (max-width: 920px) { .lg { display: none; } .sh { display: inline; } }
 @media (max-width: 720px) { header > b { display: none; } header { padding: 4px 8px; gap: 8px; } #design span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } [role="tab"] { height: 36px; padding: 0 9px; font-size: 14px; } #design { height: 40px; } .lg { display: none; } .sh { display: inline; } [role="tablist"] { flex: 1; } [role="tab"] { flex: 1 0 auto; } }
+@media (max-width: 440px) { header { gap: 6px; } [role="tab"] { padding: 0 6px; font-size: 13px; } }
 /* PHONE: this page never scrolls or zooms by itself, only the page inside does. The height follows the bars of Safari */
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; touch-action: manipulation; }
 @media (pointer: coarse) { html, body { height: 100dvh; overflow: hidden; overscroll-behavior: none; } }
 @media (max-width: 400px) { header { gap: 6px; } [role="tab"] { padding: 0 6px; font-size: 12.5px; } #design { gap: 4px; padding: 0 9px; } }
+@media (max-width: 380px) { header { padding: 4px; gap: 4px; } [role="tab"] { padding: 0 4px; font-size: 12px; } #design { padding: 0 6px; } }
+@media (max-width: 340px) { [role="tab"] { padding: 0 2px; font-size: 11px; } }
 </style>
 </head>
 <body>
@@ -93,6 +97,13 @@ function modulePic(m) {
   const pic = (w.EduPics()[(DASH_MODS[m] || '').split(' ')[0]] || ['folder'])[0]; return w.document.getElementById('d-' + pic) ? pic : 'folder';
 }
 let inner; const innerWin = () => inner && inner.contentWindow;
+/* A CHANGE OF COLOR COMES AT ONCE. The texts and lines have a soft fade for the mouse, but the cards change at once. So for a moment dark text was on a dark card
+   and a white line stayed under the menu. While the colors change, the fades are off */
+function calm(doc) {
+  const w = doc.defaultView, off = new w.CSSStyleSheet(); let n = 0; off.replaceSync('*, *::before, *::after { transition: none !important; }');
+  new w.MutationObserver(() => { const mine = ++n; if (!doc.adoptedStyleSheets.includes(off)) doc.adoptedStyleSheets = [...doc.adoptedStyleSheets, off]; w.getComputedStyle(doc.body).color; setTimeout(() => { if (mine === n) doc.adoptedStyleSheets = doc.adoptedStyleSheets.filter((x) => x !== off); }, 120); })
+    .observe(doc.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-kit', 'data-look', 'style'] });
+}
 function screenPage(box, go) {
   if (inner) { const w = innerWin(); if (w.EduDesign && w.document.body.classList.contains('app-bare')) go(w); else inner.go = go; return; }
   inner = box.ownerDocument.createElement('iframe'); inner.go = go; inner.title = 'Screen';
@@ -101,7 +112,7 @@ function screenPage(box, go) {
     d.addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('a[href]'), to = a && a.getAttribute('href'); if (!to || to[0] !== '#') return; e.preventDefault(); if (a.matches('.app-back')) win('dash').screenBack(); else if (to === '#/home/dashboard') win('dash').screenHome(); else if (to.length > 1) w.location.hash = to; });
     w.addEventListener('hashchange', () => win('dash').screenMoved()); inner.go(w);
   };
-  inner.srcdoc = html('erp'); box.append(inner);
+  inner.addEventListener('load', () => calm(inner.contentDocument)); inner.srcdoc = html('erp'); box.append(inner);
 }
 const innerColors = () => { const w = innerWin(); if (w && w.EduDesign) { const { kit = '', theme = 'blue', look = 'gradient' } = data('erp'); w.EduDesign.look({ kit, theme, look }); } };
 const main = document.querySelector('main'), tabs = [...document.querySelectorAll('header [role="tab"]')], frames = {};
@@ -181,6 +192,7 @@ function show(k, focus) {
       });
       // the Design list above does this work for every page
       const own = k === 'code' && doc.querySelector('#pickKit'); if (own) (own.closest('.edu-field') || own.closest('.edu-select') || own).hidden = true;
+      calm(doc);
       new MutationObserver(() => { if (open === k) paint(k); }).observe(doc.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-kit', 'data-look'] });
       if (k === 'portal') f.contentWindow.colorsSaved = (v) => { win('erp').EduDesign.look(v, true); Object.keys(frames).forEach((n) => { if (n !== 'erp' && n !== 'portal') sameColors(n); }); paint(open); };
       if (k === 'dash') Object.assign(f.contentWindow, { findScreen, screenPage, modulePic });
